@@ -6,7 +6,7 @@ The templates are then created/updated in Klaviyo (template ids are recorded in 
 
 Copy rules (docs/CLAIMS.md): no hangover, alcohol, drug, cure or detox words. Structure/function claims only.
 """
-import json, os, textwrap
+import json, os
 
 SITE = 'https://www.bluehournights.com'
 IMG = SITE + '/email'
@@ -17,78 +17,78 @@ FDA = ('*These statements have not been evaluated by the Food and Drug Administr
        'This product is not intended to diagnose, treat, cure, or prevent any disease.')
 
 
+CSS = (f"body{{margin:0;padding:0;background:{MIST}}}"
+       f"td,p,h1,h2,a,div{{font-family:{FONT}}}"
+       f"h1{{margin:0 0 14px;font-weight:800;font-size:30px;line-height:1.15;color:{DEEP}}}"
+       f"h2{{margin:28px 0 10px;font-weight:800;font-size:20px;line-height:1.25;color:{DEEP}}}"
+       f"p{{margin:0 0 14px;font-size:16.5px;line-height:1.6;color:{INK}}}"
+       f"p.s{{font-size:14px;line-height:1.55;color:{SOFT}}}"
+       f".bw{{margin:22px 0 6px}}"
+       f"td.bt,td.bg{{border-radius:999px;border:2px solid {COBALT};background:{COBALT}}}td.bg{{background:#FFF;border-color:{INK}}}"
+       f"a.bt,a.bg{{display:inline-block;padding:15px 28px;font-weight:700;font-size:16px;line-height:1;color:#FFF;text-decoration:none}}a.bg{{color:{INK}}}"
+       f".box{{background:{MIST};border:1.5px solid {LINE};border-radius:18px;padding:18px 20px}}"
+       f".code{{background:{DEEP};border-radius:20px;padding:24px 16px;text-align:center}}"
+       f".cl{{font-weight:600;font-size:12px;letter-spacing:2px;color:{DAWN};text-transform:uppercase}}"
+       f".cv{{margin-top:10px;font-weight:800;font-size:40px;line-height:1;letter-spacing:2px;color:#FFF}}"
+       f".n{{padding:0 12px 12px 0;font-weight:800;font-size:20px;line-height:1.3;color:{COBALT};vertical-align:top}}"
+       f".t{{padding:0 0 12px;font-size:16px;line-height:1.5;color:{INK}}}"
+       f"img.ph{{display:block;width:100%;max-width:520px;height:auto;border-radius:18px;margin:8px 0 18px}}"
+       f".ft{{padding:20px 18px 6px;font-size:12.5px;line-height:1.6;color:{SOFT};text-align:center}}.ft a{{color:{SOFT}}}")
+T = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"'
+
+
 def btn(href, label, ghost=False):
-    bg, fg, bd = ('#FFFFFF', INK, INK) if ghost else (COBALT, '#FFFFFF', COBALT)
-    return (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 6px"><tr>'
-            f'<td style="border-radius:999px;background:{bg};border:2px solid {bd}">'
-            f'<a href="{href}" style="display:inline-block;padding:15px 28px;font:700 16px/1 {FONT};color:{fg};'
-            f'text-decoration:none;border-radius:999px">{label}</a></td></tr></table>')
+    c = 'bg' if ghost else 'bt'
+    return f'<table role="presentation" class="bw" cellpadding="0" cellspacing="0"><tr><td class="{c}"><a href="{href}" class="{c}">{label}</a></td></tr></table>'
 
 
 def h1(t):
-    return f'<h1 style="margin:0 0 14px;font:800 30px/1.15 {FONT};letter-spacing:-.5px;color:{DEEP}">{t}</h1>'
+    return f'<h1>{t}</h1>'
 
 
 def h2(t):
-    return f'<h2 style="margin:28px 0 10px;font:800 20px/1.25 {FONT};color:{DEEP}">{t}</h2>'
+    return f'<h2>{t}</h2>'
 
 
 def p(t, small=False):
-    size = '14px/1.55' if small else '16.5px/1.6'
-    color = SOFT if small else INK
-    return f'<p style="margin:0 0 14px;font:400 {size} {FONT};color:{color}">{t}</p>'
+    return f'<p class="s">{t}</p>' if small else f'<p>{t}</p>'
 
 
-def box(inner, bg=MIST):
-    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0">'
-            f'<tr><td style="background:{bg};border:1.5px solid {LINE};border-radius:18px;padding:18px 20px">{inner}</td></tr></table>')
+def box(inner):
+    return f'{T} style="margin:18px 0"><tr><td class="box">{inner}</td></tr></table>'
 
 
 def codebox(code_expr, note):
-    return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0">'
-            f'<tr><td align="center" style="background:{DEEP};border-radius:20px;padding:24px 16px">'
-            f'<div style="font:600 12px/1 {FONT};letter-spacing:2px;color:{DAWN};text-transform:uppercase">{note}</div>'
-            f'<div style="margin-top:10px;font:800 40px/1 {FONT};letter-spacing:2px;color:#FFFFFF">{code_expr}</div>'
-            f'</td></tr></table>')
+    return f'{T} style="margin:18px 0"><tr><td class="code"><div class="cl">{note}</div><div class="cv">{code_expr}</div></td></tr></table>'
+
+
+def _rows(items, mark):
+    return ''.join(f'<tr><td class="n">{mark(i)}</td><td class="t">{t}</td></tr>' for i, t in enumerate(items, 1))
 
 
 def li(items):
-    rows = ''.join(
-        f'<tr><td valign="top" style="padding:0 10px 10px 0;font:800 16px/1.5 {FONT};color:{COBALT}">&#10003;</td>'
-        f'<td style="padding:0 0 10px;font:400 16px/1.5 {FONT};color:{INK}">{t}</td></tr>' for t in items)
-    return f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 10px">{rows}</table>'
+    return f'<table role="presentation" cellpadding="0" cellspacing="0">{_rows(items, lambda i: "&#10003;")}</table>'
 
 
 def steps(items):
-    rows = ''.join(
-        f'<tr><td valign="top" style="padding:0 12px 12px 0;font:800 22px/1.2 {FONT};color:{COBALT}">{i}</td>'
-        f'<td style="padding:2px 0 12px;font:400 16px/1.5 {FONT};color:{INK}">{t}</td></tr>' for i, t in enumerate(items, 1))
-    return f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 10px">{rows}</table>'
+    return f'<table role="presentation" cellpadding="0" cellspacing="0">{_rows(items, str)}</table>'
 
 
 def img(src, alt):
-    return (f'<img src="{IMG}/{src}" alt="{alt}" width="520" '
-            f'style="display:block;width:100%;max-width:520px;height:auto;border-radius:18px;margin:8px 0 18px">')
+    return f'<img class="ph" src="{IMG}/{src}" alt="{alt}" width="520">'
 
 
 def page(preheader, body, marketing=True, fine=True):
-    unsub = ("{% unsubscribe 'Unsubscribe' %}" if marketing else "{% unsubscribe 'Email preferences' %}")
-    return textwrap.dedent(f'''\
-    <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="color-scheme" content="light"><title>Blue Hour</title></head>
-    <body style="margin:0;padding:0;background:{MIST}">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0">{preheader}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{MIST}"><tr><td align="center" style="padding:20px 12px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-    <tr><td align="center" style="background:{DEEP};background-image:linear-gradient(160deg,{DEEP},{COBALT} 60%,#2A74FF);border-radius:24px 24px 0 0;padding:26px 20px">
-    <a href="{SITE}"><img src="{IMG}/logo-white.png" alt="blue hour" width="150" style="display:block;width:150px;height:auto"></a></td></tr>
-    <tr><td style="background:#FFFFFF;border-radius:0 0 24px 24px;padding:30px 28px 26px">
-    {body}
-    </td></tr>
-    <tr><td align="center" style="padding:20px 18px 6px;font:400 12.5px/1.6 {FONT};color:{SOFT}">
-    Blue Hour &middot; <a href="{SITE}" style="color:{SOFT}">bluehournights.com</a> &middot; Reply to this email, a real person reads it.<br>
-    {FDA if fine else ''}<br><br>{unsub}
-    </td></tr></table></td></tr></table></body></html>''')
+    unsub = "{% unsubscribe 'Unsubscribe' %}" if marketing else "{% unsubscribe 'Email preferences' %}"
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>Blue Hour</title><style>{CSS}</style></head><body>'
+            f'<div style="display:none;max-height:0;overflow:hidden">{preheader}</div>'
+            f'{T}><tr><td align="center" style="padding:20px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">'
+            f'<tr><td align="center" style="background:{DEEP};border-radius:24px 24px 0 0;padding:26px 20px">'
+            f'<a href="{SITE}"><img src="{IMG}/logo-white.png" alt="blue hour" width="150" style="display:block;width:150px;height:auto"></a></td></tr>'
+            f'<tr><td style="background:#FFF;border-radius:0 0 24px 24px;padding:30px 26px 24px">{body}</td></tr>'
+            f'<tr><td class="ft">Blue Hour &middot; <a href="{SITE}">bluehournights.com</a> &middot; Reply any time, a real person reads it.<br>'
+            f'{FDA if fine else ""}<br><br>{unsub}</td></tr></table></td></tr></table></body></html>')
 
 
 def alert(title, rows, extra=''):
