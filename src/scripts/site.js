@@ -24,7 +24,7 @@ const CODE_DAYS = 14;
 function getCode() {
   try {
     const c = JSON.parse(store.get('bh-code') || 'null');
-    if (FOUNDING && !(c && c.crew)) return null; // during the founding offer only Founding Crew codes work
+    if (FOUNDING && !(c && (c.crew || c.gift))) return null; // during the founding offer only Crew and gift codes work
     if (c && c.code && Date.now() - c.at < CODE_DAYS * 864e5) return c;
   } catch (e) { /* ignore */ }
   return null;
@@ -32,7 +32,7 @@ function getCode() {
 function setCode(c) {
   if (c && c.code) {
     const had = getCode();
-    store.set('bh-code', JSON.stringify({ code: c.code, label: c.label || 'Discount', crew: !!c.crew, from: String(c.from || '').slice(0, 40), at: c.at || Date.now(), checked: Date.now() }));
+    store.set('bh-code', JSON.stringify({ code: c.code, label: c.label || 'Discount', crew: !!c.crew, gift: !!c.gift, from: String(c.from || '').slice(0, 40), at: c.at || Date.now(), checked: Date.now() }));
     if (!had || had.code !== c.code) track('code_applied', { crew: !!c.crew });
   }
   else store.set('bh-code', '');
@@ -64,7 +64,7 @@ function codeBar() {
 }
 const checkPromo = (code) =>
   fetch('/api/promo?code=' + encodeURIComponent(code)).then((r) => r.json()).catch(() => ({}));
-const usable = (d) => d && d.valid && (!FOUNDING || d.crew);
+const usable = (d) => d && d.valid && (!FOUNDING || d.crew || d.gift);
 (function readCodeFromLink() {
   let url;
   try { url = new URL(location.href); } catch (e) { return; }
@@ -73,13 +73,13 @@ const usable = (d) => d && d.valid && (!FOUNDING || d.crew);
     const code = url.searchParams.get(key).trim();
     url.searchParams.delete(key);
     try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch (e) { /* ignore */ }
-    checkPromo(code).then((d) => { if (usable(d)) { setCode({ code: d.code, label: d.label, crew: d.crew, from: d.from }); if (d.crew) track('crew_link_landed', { crew: true }); } });
+    checkPromo(code).then((d) => { if (usable(d)) { setCode({ code: d.code, label: d.label, crew: d.crew, gift: d.gift, from: d.from }); if (d.crew) track('crew_link_landed', { crew: true }); } });
     return;
   }
   // Re-check a saved code now and then, in case it was switched off in Stripe.
   const c = getCode();
   if (c && Date.now() - (c.checked || 0) > 6 * 36e5) {
-    checkPromo(c.code).then((d) => { if (usable(d)) setCode({ ...c, label: d.label, crew: d.crew, from: d.from || c.from }); else if (d.valid === false) setCode(null); });
+    checkPromo(c.code).then((d) => { if (usable(d)) setCode({ ...c, label: d.label, crew: d.crew, gift: d.gift, from: d.from || c.from }); else if (d.valid === false) setCode(null); });
   }
 })();
 
@@ -277,8 +277,8 @@ if (codeform) {
     if (!v) return;
     out.textContent = 'Checking...';
     const d = await checkPromo(v);
-    if (usable(d)) { setCode({ code: d.code, label: d.label, crew: d.crew }); inp.value = ''; out.textContent = ''; }
-    else out.textContent = FOUNDING ? "That isn't a Founding Crew code. Check the spelling with whoever gave it to you." : "That code isn't working. Check the spelling, or it may have ended.";
+    if (usable(d)) { setCode({ code: d.code, label: d.label, crew: d.crew, gift: d.gift }); inp.value = ''; out.textContent = ''; }
+    else out.textContent = FOUNDING ? "That code isn't working. Check the spelling with whoever gave it to you." : "That code isn't working. Check the spelling, or it may have ended.";
   });
 }
 

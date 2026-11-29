@@ -46,6 +46,8 @@ export async function findPromo(code, key) {
     percent: +coupon.percent_off || 0,
     amount: +coupon.amount_off || 0,
     minimum: +rs.minimum_amount || 0,
+    // A one-time gift code made on the Crew admin page. Gift codes work even during the founding offer.
+    gift: !!(pc.metadata && pc.metadata.bh_gift === 'yes'),
   };
 }
 

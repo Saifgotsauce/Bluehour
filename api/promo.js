@@ -17,10 +17,11 @@ export default async function handler(req, res) {
   const code = cleanCode(queryParam(req, 'code'));
   if (!key || !code) return res.status(200).json({ valid: false });
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-  // Founding Crew codes work any time. Other codes are paused while the founding offer runs.
+  // Founding Crew codes and one-time gift codes work any time. Other codes are paused while the founding offer runs.
   const crew = await findCrew(code, key).catch(() => null);
   if (crew) return res.status(200).json({ valid: true, crew: true, code: crew.code, label: `$${CREW_OFF} off every roll from ${firstName(crew.name) || 'the Founding Crew'}`, from: firstName(crew.name) });
-  const promo = FOUNDING ? null : await findPromo(code, key).catch(() => null);
+  const found = await findPromo(code, key).catch(() => null);
+  const promo = found && (!FOUNDING || found.gift) ? found : null;
   if (!promo) return res.status(200).json({ valid: false });
-  return res.status(200).json({ valid: true, code: promo.code, label: promo.label });
+  return res.status(200).json({ valid: true, code: promo.code, label: promo.label + (promo.gift ? ' (one-time gift)' : ''), gift: promo.gift });
 }

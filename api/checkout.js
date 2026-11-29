@@ -173,7 +173,8 @@ export default async function handler(req, res) {
       const coupon = await crewCouponFor(rolls, key).catch(() => null);
       if (coupon) options.push({ value: Math.min(CREW_OFF * 100 * rolls, subtotal), disc: { coupon, crew: crew.code } });
     }
-    const promo = !crew && !FOUNDING && body.code ? await findPromo(body.code, key).catch(() => null) : null;
+    const found = !crew && body.code ? await findPromo(body.code, key).catch(() => null) : null;
+    const promo = found && (!FOUNDING || found.gift) ? found : null; // gift codes work during the founding offer
     if (promo) options.push({ value: promoValue(promo, subtotal), disc: { promo: promo.id } });
     const egg = FOUNDING ? null : readEgg(body.egg);
     if (egg) {

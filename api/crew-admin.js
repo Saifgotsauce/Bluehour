@@ -33,6 +33,25 @@ function readForm(req) {
 
 async function act(key, f, origin) {
   const code = cleanCrewCode(f.code);
+  // One-time gift code: $X off one order, works even during the founding offer (see api/_promo.js gift).
+  if (f.action === 'gift') {
+    if (!code) return 'Pick a code: letters and numbers, like NUMBERONE.';
+    const dollars = Math.round(parseFloat(f.amount));
+    if (!(dollars >= 1 && dollars <= 99)) return 'Gift amount must be between $1 and $99.';
+    const note = String(f.note || '').trim().slice(0, 200);
+    const c = await stripe(key, 'coupons', { method: 'POST', params: new URLSearchParams({
+      amount_off: String(dollars * 100), currency: 'usd', duration: 'once', max_redemptions: '1',
+      name: `Gift: $${dollars} off`, 'metadata[bh_gift]': 'yes', 'metadata[note]': note,
+    }) });
+    if (!c.ok) return 'Stripe said: ' + (c.d.error ? c.d.error.message : c.status);
+    const meta = { code, max_redemptions: '1', 'metadata[bh_gift]': 'yes', 'metadata[note]': note };
+    let r = await stripe(key, 'promotion_codes', { method: 'POST', params: new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': c.d.id, ...meta }) });
+    if (!r.ok && r.d.error && /promotion/.test(r.d.error.message || '')) {
+      r = await stripe(key, 'promotion_codes', { method: 'POST', params: new URLSearchParams({ coupon: c.d.id, ...meta }) });
+    }
+    if (!r.ok) return 'Stripe said: ' + (r.d.error ? r.d.error.message : r.status);
+    return `Gift code ${code} is live: $${dollars} off one order, one use only. Link: ${origin}/shop?code=${code}`;
+  }
   if (f.action === 'approve') {
     const email = cleanEmail(f.email);
     if (!code || !email || !String(f.name || '').trim()) return 'Approve needs a code, a name and an email.';
@@ -193,6 +212,13 @@ ${note ? `<p class="note">${esc(note)}</p>` : ''}
 ${appsErr ? `<p class="note warn">Couldn't load applications from Klaviyo: ${esc(appsErr)}</p>` : apps.length ? apps.map((a) => appCard(a, k)).join('') : '<p class="fine">No new applications. They show up here the moment someone applies.</p>'}
 <h2 class="sec">Your crew</h2>
 ${people || '<p class="fine">No ambassadors yet. Approve your first one below.</p>'}
+<section class="p"><h2>Make a gift code</h2>
+<p class="fine">A one-time code for one person: $ off a single order. Works even during the founding offer. Send them the link it gives you.</p>
+<form method="post" class="approve">${k}<input type="hidden" name="action" value="gift">
+<div class="two"><input name="code" placeholder="Code, like NUMBERONE" autocapitalize="characters" required><input name="amount" inputmode="numeric" placeholder="$ off, like 25" required></div>
+<input name="note" placeholder="Who it's for (just for you)">
+<button>Make gift code</button></form>
+</section>
 <section class="p"><h2>Add someone by hand</h2>
 <p class="fine">For someone who didn't apply through the form. Their home address is only used to stop them earning on their own orders.</p>
 <form method="post" class="approve">${k}<input type="hidden" name="action" value="approve">
