@@ -32,5 +32,17 @@
       "path": "/api/order",
       "schedule": "0 16 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/house-rules",
+      "destination": "/manifesto",
+      "permanent": true
+    },
+    {
+      "source": "/ethos",
+      "destination": "/manifesto",
+      "permanent": true
+    }
   ]
 }
