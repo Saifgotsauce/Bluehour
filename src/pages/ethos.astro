@@ -1,0 +1,70 @@
+---
+// /ethos: what Blue Hour stands for. Says plainly that Blue Hour isn't made to go with alcohol or drugs and doesn't
+// make anything safer, without judging anyone's weekend, and points people to real harm-reduction help.
+// Copy rules (docs/CLAIMS.md): no hangover/cure/detox wording, no claim that a capsule reduces any risk.
+import Base from '../layouts/Base.astro';
+import Top from '../components/Top.astro';
+import Foot from '../components/Foot.astro';
+---
+<Base title="Our ethos | Blue Hour" description="Have the night, then look after yourself. What Blue Hour stands for: no judgment, no pretending, and honest support for the morning after a night out.">
+  <header class="jhero" data-sec="ethos_hero">
+    <div class="mesh"><i></i><i></i><i></i></div>
+    <div class="grain"></div>
+    <Top />
+    <div class="in">
+      <p class="crumb"><span>Our ethos</span></p>
+      <h1>Have the night. Then look after yourself.</h1>
+      <p class="dek">Blue Hour is a supplement pouch for when you get home from a night out. It's not a free pass, not a cure, and not made to go with anything. Here's what we actually stand for.</p>
+    </div>
+  </header>
+  <main class="w sec" style="padding-top:clamp(24px,5vw,50px)" data-sec="ethos_body">
+    <div class="prose ethos">
+      <h2>We're on the side of the morning.</h2>
+      <p>Nobody in history has said "I wish I'd felt worse on Monday." Nights out are good. Mondays are mandatory. Blue Hour lives in the gap between the two: one sealed pouch of magnesium, glycine, NAC, vitamin C, zinc and B12, taken with a snack and a glass of water before you sleep.</p>
+
+      <h2>No judgment. No pretending.</h2>
+      <p>You're an adult. We're not going to lecture you about your weekend, and we're not going to pretend a capsule can undo it either. You won't find "detox", "flush" or "cure" anywhere on this site, because supplements don't do that, and anyone who says theirs does is selling you a story.</p>
+
+      <div class="callout">
+        <h2>The important bit</h2>
+        <p><b>Blue Hour doesn't make alcohol, drugs or anything else safer.</b> It isn't made to be taken with them, it doesn't lower any risk, and it's not a reason to go harder. If a supplement brand ever tells you their pouch lets you party harder, close the tab.</p>
+      </div>
+
+      <h2>What actually keeps you safe</h2>
+      <p>We're a supplement company, not your mum. But here's the stuff that matters far more than anything we sell:</p>
+      <ul class="ticks">
+        <li><b>Sip water, don't chug it.</b> Little and often while you dance, and more if it's hot.</li>
+        <li><b>Take breaks.</b> Step out of the heat and the crowd. The dancefloor will still be there.</li>
+        <li><b>Eat something.</b> Dinner is not optional, even if it's 3am pizza.</li>
+        <li><b>Arrive together, leave together.</b> The "where is everyone" group chat is a safety system. Use it.</li>
+        <li><b>Look out for people.</b> If a friend or a stranger seems wrong, find staff or the medical team. If it's serious, call emergency services.</li>
+        <li><b>Sleep still counts.</b> No pouch replaces it. We named the brand after the sky at dawn, not after skipping bed.</li>
+      </ul>
+      <p>For honest, non-judgmental harm-reduction information, we point people to <a href="https://dancesafe.org" target="_blank" rel="noopener">DanceSafe</a>. They know this far better than we do.</p>
+
+      <h2>How we make it</h2>
+      <ul class="ticks">
+        <li>Every capsule and every dose is on the label. No secret blends.</li>
+        <li>We left out ingredients known for clashing with common medications, like 5-HTP.</li>
+        <li>One pouch a day, 18+ only. If you take any medication, are pregnant or nursing, ask a pharmacist or doctor first.</li>
+      </ul>
+
+      <h2>Who we're for</h2>
+      <p>Ravers, festival people, bartenders, DJs, promoters, night-shift workers, and anyone who stays out late and still shows up the next day. We're building Blue Hour with the people who are actually out there, through our <a href="/crew">Founding Crew</a>.</p>
+      <p>Run an event, a collective or a harm-reduction group and want to work together? <a href="/contact">Say hi</a>.</p>
+
+      <p class="signoff">Get home safe. See you at the next one.</p>
+      <a class="btn" href="/shop" data-cta="ethos_shop">See what's in the pouch</a>
+    </div>
+  </main>
+  <Foot id="em-ethos-foot" />
+  <style>
+    .ethos h2{margin-top:1.6em}
+    .ethos .callout{margin:28px 0;padding:20px 22px;border-radius:20px;background:var(--deep);color:var(--white)}
+    .ethos .callout h2{margin:0 0 8px;color:var(--white)}
+    .ethos .callout p{margin:0;color:var(--white)}
+    .ethos .ticks{padding-left:1.2em}
+    .ethos .ticks li{margin:0 0 10px}
+    .ethos .signoff{margin-top:2em;font-weight:800;font-size:1.15em;color:var(--cobalt)}
+  </style>
+</Base>
