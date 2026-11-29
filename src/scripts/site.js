@@ -32,7 +32,7 @@ function getCode() {
 function setCode(c) {
   if (c && c.code) {
     const had = getCode();
-    store.set('bh-code', JSON.stringify({ code: c.code, label: c.label || 'Discount', crew: !!c.crew, at: c.at || Date.now(), checked: Date.now() }));
+    store.set('bh-code', JSON.stringify({ code: c.code, label: c.label || 'Discount', crew: !!c.crew, from: String(c.from || '').slice(0, 40), at: c.at || Date.now(), checked: Date.now() }));
     if (!had || had.code !== c.code) track('code_applied', { crew: !!c.crew });
   }
   else store.set('bh-code', '');
@@ -57,7 +57,8 @@ function codeBar() {
   } else if (egg) {
     bar.classList.add('coded');
     bar.innerHTML = '<b>' + egg.name + '</b> egg found: $' + egg.amount + ' off, applied at checkout. ' + eggsFoundCount() + ' of ' + EGGS.length + ' found.';
-  } else if (c) { bar.classList.add('coded'); bar.innerHTML = '<b>' + c.code.replace(/[^\w-]/g, '') + '</b> saved: ' + c.label.replace(/[<>&"]/g, '') + ', applied at checkout.'; }
+  } else if (c && c.crew && c.from) { bar.classList.add('coded'); bar.innerHTML = '<b>' + c.from.replace(/[<>&"]/g, '') + ' sent you.</b> $5 off every roll with code <b>' + c.code.replace(/[^\w-]/g, '') + '</b>, already saved for checkout.'; }
+  else if (c) { bar.classList.add('coded'); bar.innerHTML = '<b>' + c.code.replace(/[^\w-]/g, '') + '</b> saved: ' + c.label.replace(/[<>&"]/g, '') + ', applied at checkout.'; }
   else if (promoDefault) { bar.classList.remove('coded'); bar.innerHTML = promoDefault; }
   else bar.remove();
 }
@@ -72,13 +73,13 @@ const usable = (d) => d && d.valid && (!FOUNDING || d.crew);
     const code = url.searchParams.get(key).trim();
     url.searchParams.delete(key);
     try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch (e) { /* ignore */ }
-    checkPromo(code).then((d) => { if (usable(d)) setCode({ code: d.code, label: d.label, crew: d.crew }); });
+    checkPromo(code).then((d) => { if (usable(d)) { setCode({ code: d.code, label: d.label, crew: d.crew, from: d.from }); if (d.crew) track('crew_link_landed', { crew: true }); } });
     return;
   }
   // Re-check a saved code now and then, in case it was switched off in Stripe.
   const c = getCode();
   if (c && Date.now() - (c.checked || 0) > 6 * 36e5) {
-    checkPromo(c.code).then((d) => { if (usable(d)) setCode({ ...c, label: d.label, crew: d.crew }); else if (d.valid === false) setCode(null); });
+    checkPromo(c.code).then((d) => { if (usable(d)) setCode({ ...c, label: d.label, crew: d.crew, from: d.from || c.from }); else if (d.valid === false) setCode(null); });
   }
 })();
 
@@ -730,7 +731,7 @@ async function subscribe(email, when, source, event, link) {
     const r = await fetch('/api/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, when, source, event, link }),
+      body: JSON.stringify({ email, when, source, event, link, ref: (getCode() || {}).crew ? getCode().code : '' }),
     });
     const d = await r.json().catch(() => ({}));
     if (r.ok && d.ok) {

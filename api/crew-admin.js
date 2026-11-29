@@ -11,6 +11,8 @@ import { cleanCrewCode, CREW_OFF } from '../src/data/crew.js';
 import { cleanEmail } from './subscribe.js';
 import { SHIP_BY_FULL } from '../src/data/preorder.js';
 import { listApplications, setCrewStatus } from './_apps.js';
+import { kEvent, firstName } from './_klaviyo.js';
+import { CREW_RATE, FIRST_BONUS, FREE_ROLL_AT, HOLD_DAYS } from '../src/data/crew.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const usd = (cents) => (cents < 0 ? '-' : '') + '$' + (Math.abs(cents) / 100).toFixed(2);
@@ -44,13 +46,38 @@ async function act(key, f, origin) {
     if (!r.ok && r.d.error && /promotion/.test(r.d.error.message || '')) {
       r = await stripe(key, 'promotion_codes', { method: 'POST', params: new URLSearchParams({ coupon: CREW_COUPON, code, ...meta }) });
     }
-    if (r.ok && f.profile && process.env.KLAVIYO_PRIVATE_KEY) await setCrewStatus(process.env.KLAVIYO_PRIVATE_KEY, f.profile, 'approved').catch(() => null);
-    return r.ok ? `${code} is live. Send them their dashboard: ${origin}${dashPath(code)}` : 'Stripe said: ' + (r.d.error ? r.d.error.message : r.status);
+    const kk = process.env.KLAVIYO_PRIVATE_KEY;
+    if (r.ok && f.profile && kk) await setCrewStatus(kk, f.profile, 'approved').catch(() => null);
+    // Triggers the "You're in" email (Klaviyo flow: Crew welcome) with their code, share link and dashboard.
+    let mailed = false;
+    if (r.ok && kk) {
+      mailed = await kEvent(kk, {
+        metric: 'Joined Founding Crew',
+        uniqueId: 'crew-' + code,
+        profile: { email, first_name: firstName(f.name) || undefined, properties: { crew_status: 'approved', crew_code: code } },
+        props: {
+          code,
+          first_name: firstName(f.name),
+          share_url: `${origin}/?code=${code}`,
+          shop_share_url: `${origin}/shop?code=${code}`,
+          dashboard_url: origin + dashPath(code),
+          off_per_roll: '$' + CREW_OFF,
+          rate_per_roll: '$' + CREW_RATE,
+          first_bonus: '$' + FIRST_BONUS,
+          free_roll_at: FREE_ROLL_AT,
+          hold_days: HOLD_DAYS,
+        },
+      }).catch(() => false);
+    }
+    return r.ok ? `${code} is live.${mailed ? ' Their welcome email with the code and dashboard is on its way.' : ''} Dashboard: ${origin}${dashPath(code)}` : 'Stripe said: ' + (r.d.error ? r.d.error.message : r.status);
   }
   if (f.action === 'decline') {
     const kk = process.env.KLAVIYO_PRIVATE_KEY;
     if (!kk) return 'Klaviyo is not connected.';
     const ok = await setCrewStatus(kk, f.profile, 'declined').catch(() => false);
+    const email = cleanEmail(f.email);
+    // Triggers the kind "not this round" email (Klaviyo flow: Crew not now). Only if you ticked "email them".
+    if (ok && email && f.notify === '1') await kEvent(kk, { metric: 'Founding Crew Not Now', uniqueId: 'crew-no-' + email, profile: { email }, props: { first_name: firstName(f.who) } }).catch(() => false);
     return ok ? `Hidden ${String(f.who || 'that application').slice(0, 60)}. They're marked "declined" in Klaviyo.` : 'Could not update them in Klaviyo.';
   }
   const id = String(f.id || '');
@@ -100,7 +127,7 @@ function appCard(a, k) {
       <div class="two"><input name="code" value="${esc(a.code_request || '')}" placeholder="Code" autocapitalize="characters" required><input name="paypal" placeholder="PayPal, if not their email"></div>
       <button>Approve and make their code</button>
     </form>
-    <form method="post" class="no">${k}<input type="hidden" name="action" value="decline"><input type="hidden" name="profile" value="${esc(a.profileId)}"><input type="hidden" name="who" value="${esc(a.name || a.email)}"><button class="ghost">Not now</button></form>
+    <form method="post" class="no">${k}<input type="hidden" name="action" value="decline"><input type="hidden" name="profile" value="${esc(a.profileId)}"><input type="hidden" name="who" value="${esc(a.name || a.email)}"><input type="hidden" name="email" value="${esc(a.email)}"><label class="note"><input type="checkbox" name="notify" value="1" checked> Email them</label><button class="ghost">Not now</button></form>
   </section>`;
 }
 

@@ -5,6 +5,9 @@
 // Needs in Vercel: KLAVIYO_PRIVATE_KEY, KLAVIYO_LIST_ID. Optional: WELCOME_CODE (default WELC10).
 
 import { findPromo } from './_promo.js';
+import { findCrew } from './_crew.js';
+import { firstName } from './_klaviyo.js';
+import { cleanCrewCode } from '../src/data/crew.js';
 
 const KLAVIYO_REVISION = '2024-10-15';
 const WHEN = { 'this-weekend': 'This weekend', 'this-month': 'This month', later: 'Later this year', 'every-weekend': 'Every weekend' };
@@ -38,8 +41,10 @@ const klaviyo = (path, key, body) =>
 // event: the event slug from an event-pouch QR code (src/data/events.js), so the morning-after emails can name it.
 // link: a page on our site to send them back to (a saved pouch, or the page they were on late at night).
 // Saved on the profile as saved_link, with the time, so a Klaviyo flow can email it (docs/MARKETING-FUNNEL.md).
-export function profileBody(email, when, source, event, link) {
+// ref: a Founding Crew code they arrived with (?code=NAME), so the welcome email can say who sent them.
+export function profileBody(email, when, source, event, link, ref) {
   const properties = { signup_source: source };
+  if (ref && ref.code) { properties.referred_by_code = ref.code; if (ref.name) properties.referred_by_name = ref.name; }
   if (event) properties.tried_at_event = event;
   if (link) { properties.saved_link = 'https://www.bluehournights.com' + link; properties.saved_link_at = new Date().toISOString(); }
   if (when) properties.next_big_night = WHEN[when];
@@ -78,11 +83,14 @@ export default async function handler(req, res) {
   const when = Object.prototype.hasOwnProperty.call(WHEN, body.when) ? body.when : '';
   const source = Object.prototype.hasOwnProperty.call(SOURCES, body.source) ? body.source : 'footer';
   const event = typeof body.event === 'string' && /^[a-z0-9-]{2,40}$/.test(body.event) ? body.event : '';
+  const refCode = cleanCrewCode(body.ref);
+  const crew = refCode ? await findCrew(refCode, process.env.STRIPE_SECRET_KEY).catch(() => null) : null;
+  const ref = crew ? { code: crew.code, name: firstName(crew.name) } : null;
   const link = typeof body.link === 'string' && /^\/[a-z0-9/-]{0,40}(\?mix=[a-z0-9.-]{3,120})?$/.test(body.link) ? body.link : '';
 
   try {
     // Save the extra details first (not essential), then the subscription (essential).
-    await klaviyo('profile-import/', key, profileBody(email, when, source, event, link)).catch(() => null);
+    await klaviyo('profile-import/', key, profileBody(email, when, source, event, link, ref)).catch(() => null);
     const r = await klaviyo('profile-subscription-bulk-create-jobs/', key, subscribeBody(email, list, source));
     if (!r.ok) {
       console.error('Klaviyo subscribe failed:', r.status, await r.text().catch(() => ''));

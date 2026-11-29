@@ -12,6 +12,8 @@ import { CREW_OFF } from '../data/crew.js';
       if (sid) {
         localStorage.removeItem('bh-cart2');
         localStorage.removeItem('bh-cart');
+        // Send the order to Klaviyo: confirmation email to the buyer, packing alert to us (api/order.js).
+        fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid }), keepalive: true }).catch(function () {});
         // Report the order to Trybe (the server checks it with Stripe and only sends paid orders, once).
         fetch('/api/trybe-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid }), keepalive: true }).catch(function () {});
       }
