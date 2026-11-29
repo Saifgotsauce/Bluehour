@@ -72,7 +72,7 @@ export function crewFromPromo(pc) {
   const m = pc.metadata || {};
   return {
     id: pc.id, code: pc.code, active: !!pc.active, name: m.name || '', email: (m.email || '').toLowerCase(),
-    ship: m.ship || '', paypal: m.paypal || '', paidCents: parseInt(m.paid, 10) || 0, freeSent: m.free_roll === 'sent', created: (pc.created || 0) * 1000,
+    ship: m.ship || '', paypal: m.paypal || '', paypalSet: m.paypal_set === '1', paidCents: parseInt(m.paid, 10) || 0, freeSent: m.free_roll === 'sent', created: (pc.created || 0) * 1000,
   };
 }
 

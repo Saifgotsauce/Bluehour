@@ -138,8 +138,9 @@ E['crew-welcome'] = page(
         "Your own roll free after <b>{{ event.free_roll_at|default:5 }} rolls</b>.",
         "Paid monthly by PayPal. A sale counts {{ event.hold_days|default:30 }} days after it's placed.",
     ])
-    + btn('{{ event.dashboard_url }}', 'Open your dashboard', ghost=True)
-    + p("Your dashboard shows every sale and what you’ve earned. The link is private to you, so don't share that one.", small=True)
+    + p("<b>First thing:</b> open your dashboard and add your PayPal email, so we know where to send your money. It also shows every sale and what you’ve earned.")
+    + btn('{{ event.dashboard_url }}', 'Open your dashboard and add PayPal')
+    + p("The dashboard link is private to you, so don't share that one.", small=True)
     + h2('Three rules')
     + li([
         'Say <b>#ad</b> or "my code" when you post. People should know you earn from it.',

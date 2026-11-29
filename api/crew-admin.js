@@ -39,7 +39,7 @@ async function act(key, f, origin) {
     if (!(await ensureCrewCoupon(key))) return 'Could not set up the crew coupon in Stripe.';
     const meta = {
       'metadata[crew]': '1', 'metadata[name]': String(f.name).trim().slice(0, 80), 'metadata[email]': email,
-      'metadata[ship]': normAddress({ line1: f.line1, postal_code: f.zip }), 'metadata[paypal]': String(f.paypal || email).trim().slice(0, 120),
+      'metadata[ship]': normAddress({ line1: f.line1, postal_code: f.zip }), 'metadata[paypal]': String(f.paypal || email).trim().slice(0, 120), 'metadata[paypal_set]': String(f.paypal || '').trim() ? '1' : '0',
       'metadata[paid]': '0',
     };
     let r = await stripe(key, 'promotion_codes', { method: 'POST', params: new URLSearchParams({ 'promotion[type]': 'coupon', 'promotion[coupon]': CREW_COUPON, code, ...meta }) });
@@ -124,7 +124,7 @@ function appCard(a, k) {
     </dl>
     <form method="post" class="approve">${k}<input type="hidden" name="action" value="approve"><input type="hidden" name="profile" value="${esc(a.profileId)}">
       <input type="hidden" name="name" value="${esc(a.name || a.email.split('@')[0])}"><input type="hidden" name="email" value="${esc(a.email)}">
-      <div class="two"><input name="code" value="${esc(a.code_request || '')}" placeholder="Code" autocapitalize="characters" required><input name="paypal" placeholder="PayPal, if not their email"></div>
+      <div class="two"><input name="code" value="${esc(a.code_request || '')}" placeholder="Code" autocapitalize="characters" required><input name="paypal" placeholder="PayPal (leave empty: they add it on their dashboard)"></div>
       <button>Approve and make their code</button>
     </form>
     <form method="post" class="no">${k}<input type="hidden" name="action" value="decline"><input type="hidden" name="profile" value="${esc(a.profileId)}"><input type="hidden" name="who" value="${esc(a.name || a.email)}"><input type="hidden" name="email" value="${esc(a.email)}"><label class="note"><input type="checkbox" name="notify" value="1" checked> Email them</label><button class="ghost">Not now</button></form>
@@ -137,7 +137,7 @@ function page(adminKey, rows, note, origin, apps = [], appsErr = '') {
   const people = rows.sort((a, b) => b.owedCents - a.owedCents).map((c) => `
     <section class="p">
       <div class="ph"><h2>${esc(c.code)}</h2><span class="${c.active ? 'on' : 'off'}">${c.active ? 'Live' : 'Paused'}</span></div>
-      <p class="who">${esc(c.name)} · ${esc(c.email)} · PayPal ${esc(c.paypal)}</p>
+      <p class="who">${esc(c.name)} · ${esc(c.email)} · PayPal ${esc(c.paypal)}${c.paypalSet ? '' : ' (not confirmed yet)'}</p>
       <div class="dash"><span>${esc(origin + dashPath(c.code))}</span><button type="button" class="ghost" data-copy="${esc(origin + dashPath(c.code))}">Copy dashboard link</button></div>
       <div class="nums">
         <div><b>${usd(Math.max(0, c.owedCents))}</b><small>Owed now</small></div>
