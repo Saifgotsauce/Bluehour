@@ -44,4 +44,13 @@ export async function kEvent(key, { metric, profile, props, value, uniqueId, tim
   return r.ok;
 }
 
+// Alerts to you (the owner): a normal flow email to your own profile, triggered by these events.
+//   BH Alert New Application  api/crew.js   -> "New Crew application" with their answers
+//   BH Alert New Order        api/order.js  -> "New order, pack it" with the OK Capsule text
+// Set BH_ALERT_EMAIL in Vercel to change where they go.
+export const ALERT_TO = () => (process.env.BH_ALERT_EMAIL || 'saiffahad4545@gmail.com').trim().toLowerCase();
+export function kAlert(key, metric, props, uniqueId) {
+  return kEvent(key, { metric, profile: { email: ALERT_TO() }, props, uniqueId }).catch(() => false);
+}
+
 export const firstName = (name) => String(name || '').trim().split(/\s+/)[0].slice(0, 40);

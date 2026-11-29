@@ -10,7 +10,7 @@
 // The order is always looked up in Stripe here, so nothing the browser sends is trusted.
 // Needs STRIPE_SECRET_KEY and KLAVIYO_PRIVATE_KEY.
 
-import { kEvent, firstName } from './_klaviyo.js';
+import { kEvent, kAlert, firstName } from './_klaviyo.js';
 import { findCrew, dashPath } from './_crew.js';
 import { foundingNumber } from './_founding.js';
 import { DELIVERY, FOUNDING } from '../src/data/preorder.js';
@@ -129,6 +129,13 @@ async function sendOrder(skey, kkey, s) {
     },
   });
   if (!ok) return 'klaviyo_error';
+
+  await kAlert(kkey, 'BH Alert New Order', {
+    order_ref: o.ref, rolls: o.rolls, total: o.totalText, customer_email: o.email, customer_name: o.ship.name || o.first,
+    founding_number: number ? '#' + String(number).padStart(3, '0') : '', crew_code: o.crewCode,
+    pouches: o.pouches, ship_text: o.shipText, pack_for_ok_capsule: o.pack,
+    stripe_url: `https://dashboard.stripe.com/payments/${o.piId}`,
+  }, o.sessionId + '-alert');
 
   if (crew && crew.email) {
     await kEvent(kkey, {

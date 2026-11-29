@@ -293,6 +293,132 @@ E['welcome-3'] = page(
     + p('Not for you right now? No worries, you can unsubscribe below any time.', small=True),
     marketing=True)
 
+
+# ---- Plain, personal versions of the one-to-one emails -------------------------------------------------
+# Gmail sorts designed, image-heavy emails into Promotions. Crew and order emails are written to one person,
+# so they're sent as plain notes (no header image, no buttons, no coloured blocks) to land in Primary.
+PF = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+
+
+def plain(preheader, body, sign='Saif<br>Blue Hour'):
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title></head>'
+            f'<body style="margin:0;padding:0;background:#ffffff">'
+            f'<div style="display:none;max-height:0;overflow:hidden">{preheader}</div>'
+            f'<div style="max-width:560px;margin:0 auto;padding:20px 18px;font-family:{PF};font-size:16px;line-height:1.55;color:#1a1a1a">'
+            f'{body}<p style="margin:22px 0 0">{sign}</p>'
+            f'<p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:#888">Blue Hour &middot; bluehournights.com &middot; {{% unsubscribe \'Unsubscribe\' %}}</p>'
+            f'</div></body></html>')
+
+
+def pp(t):
+    return f'<p style="margin:0 0 14px">{t}</p>'
+
+
+def a(href, text=None):
+    return f'<a href="{href}" style="color:#1436D8">{text or href}</a>'
+
+
+def ul(items):
+    return '<ul style="margin:0 0 14px;padding-left:20px">' + ''.join(f'<li style="margin:0 0 4px">{i}</li>' for i in items) + '</ul>'
+
+
+E['crew-received'] = plain(
+    "Got it. I read every application myself.",
+    pp(f"Hey {FIRST},")
+    + pp("Got your application for the Blue Hour Founding Crew{% if event.code_request %} (you asked for the code <b>{{ event.code_request }}</b>){% endif %}. "
+         "I read every one myself and usually reply within 48 hours.")
+    + pp("If you're in, you'll get your code, your share link and your own dashboard in one email.")
+    + pp("Quick version of how it works:")
+    + ul(["Your friends get $5 off every roll with your code.",
+          "You get $10 for every roll, and your first one pays $20.",
+          "After 5 rolls, your own roll is free.",
+          "Paid by PayPal every month."])
+    + pp("Crew members are 21+. If you have any questions in the meantime, just reply."))
+
+E['crew-welcome'] = plain(
+    "Your code, your link and your dashboard.",
+    pp(f"Hey {FIRST},")
+    + pp("You're in the Blue Hour Founding Crew. Here's everything you need.")
+    + pp("Your code: <b style=\"font-size:18px\">{{ event.code }}</b><br>"
+         "Your link: " + a('{{ event.share_url }}') + "<br>"
+         "<span style=\"color:#555;font-size:14px\">Anyone who uses your link gets {{ event.off_per_roll|default:'$5' }} off every roll. The code saves itself, so they don't type anything.</span>")
+    + pp("<b>First thing:</b> open your dashboard and add your PayPal email, so I know where to send your money. "
+         "It also shows every sale and what you've earned:<br>" + a('{{ event.dashboard_url }}', 'Open your dashboard')
+         + "<br><span style=\"color:#555;font-size:14px\">That link is private to you, so keep it to yourself.</span>")
+    + pp("How you earn:")
+    + ul(["{{ event.rate_per_roll|default:'$10' }} for every roll sold with your code.",
+          "{{ event.first_bonus|default:'$10' }} extra on your first one.",
+          "Your own roll free after {{ event.free_roll_at|default:5 }} rolls.",
+          "Paid by PayPal at the start of each month, once a sale is {{ event.hold_days|default:30 }} days old."])
+    + pp("Three rules: say #ad or \"my code\" when you post, talk about your nights and your routine (not about curing or fixing anything), and keep it to adults, 21+.")
+    + pp("Any questions, just reply to this email. I'll send you a few sharing ideas in a couple of days."))
+
+E['crew-tips'] = plain(
+    "Three easy ways to share your code that don't feel like an ad.",
+    pp(f"Hey {FIRST},")
+    + pp("A few ideas for sharing {{ event.code }}. The people who do best don't post ads, they just show their real nights:")
+    + ul(["<b>The night-in-review.</b> A story from your night, then the pouch on your nightstand when you get home. Add your link as a link sticker.",
+          "<b>The group chat.</b> Before the weekend: \"packing for Saturday, use {{ event.code }} for $5 off every roll.\" One message, no pressure.",
+          "<b>The festival packing list.</b> Tickets, earplugs, bottle, one pouch a night. People save these and come back to them."])
+    + pp("Your link: " + a('{{ event.share_url }}'))
+    + pp("Rolls arrive in 5 to 9 days, so the week before a big weekend is the best time to share."))
+
+E['crew-not-now'] = plain(
+    "About your Founding Crew application.",
+    pp(f"Hey {FIRST},")
+    + pp("Thanks for applying to the Blue Hour Founding Crew. I'm keeping the first round really small, so I can't bring you in right now.")
+    + pp("That's not a no forever. You're on the list for the next round, and I'll email you when it opens.")
+    + pp("Thanks again for wanting to be part of it."))
+
+E['crew-code-used'] = plain(
+    "Someone just ordered with your code.",
+    pp(f"Hey {FIRST},")
+    + pp("{{ event.buyer_first_name|default:'Someone' }} just ordered <b>{{ event.rolls }} {% if event.rolls == 1 %}roll{% else %}rolls{% endif %}</b> with your code {{ event.code }}. "
+         "That's about <b>{{ event.commission_estimate }}</b> for you.")
+    + pp("It clears {{ event.hold_days|default:30 }} days after the order (that window is for returns), then it's paid with your next monthly PayPal payout.")
+    + pp("See it on your dashboard: " + a('{{ event.dashboard_url }}', 'open your dashboard'))
+    + pp("Keep going. After 5 rolls, your own roll is free."))
+
+E['order-confirmation'] = plain(
+    "Order {{ event.order_ref }} is in. Arriving in {{ event.delivery|default:'5 to 9 days' }}.",
+    pp(f"Hey {FIRST},")
+    + pp("Thanks for your order. It's in, and your roll is being packed to order with the capsules you picked. "
+         "It arrives in <b>{{ event.delivery|default:'5 to 9 days' }}</b>, and I'll email tracking when it ships.")
+    + "{% if event.founding_number %}" + pp("You're founding customer <b>{{ event.founding_number }}</b>.") + "{% endif %}"
+    + "{% if event.crew_first_name %}" + pp("You came through {{ event.crew_first_name }}'s link. Thanks for backing them.") + "{% endif %}"
+    + pp("<b>Order {{ event.order_ref }}</b><br>{% for line in event.pouches %}{{ line }}<br>{% endfor %}"
+         "{% if event.discount %}Crew discount: -{{ event.discount }}<br>{% endif %}<b>Total: {{ event.total }}</b>")
+    + pp("<b>Shipping to</b><br>{{ event.ship_text }}")
+    + pp("How to use it: when you get home, pull one pouch off the roll, take the capsules with a snack and a big glass of water, and sleep. One pouch a day, never more.")
+    + pp("If anything's wrong with the address or the order, reply to this email today and I'll fix it before it's packed."))
+
+
+# Owner alerts: sent to your own profile by the "BH Alert ..." events (api/_klaviyo.js kAlert).
+def rows_(pairs):
+    return '<table cellpadding="0" cellspacing="0" style="margin:0 0 14px">' + ''.join(
+        f'<tr><td style="padding:4px 12px 4px 0;color:#666;font-size:14px;vertical-align:top;white-space:nowrap">{k}</td><td style="padding:4px 0;font-size:15px">{v}</td></tr>' for k, v in pairs) + '</table>'
+
+
+E['alert-crew-applied'] = plain(
+    "{{ event.name }} applied to the Founding Crew.",
+    pp("<b>New Founding Crew application</b>")
+    + rows_([('Name', '{{ event.name }}'), ('Email', '{{ event.email }}'), ('Instagram', '{{ event.instagram }}'),
+             ('TikTok', '{{ event.tiktok }}'), ('Code asked for', '{{ event.code_request }}'), ('Goes out', '{{ event.goes_out }}'),
+             ('Group size', '{{ event.group_size }}'), ('City', '{{ event.city }}'),
+             ('Following', '{{ event.following }} {{ event.following_on }} {{ event.following_handle }}'), ('Why', '{{ event.why }}')])
+    + pp("Approve or decline on your Crew admin page. Approving sends them their welcome email with the code."),
+    sign='')
+
+E['alert-order'] = plain(
+    "{{ event.rolls }} roll(s), {{ event.total }}. Pack it in OK Capsule.",
+    pp("<b>New order {{ event.order_ref }}: pack it in OK Capsule</b>")
+    + rows_([('Rolls', '{{ event.rolls }}'), ('Total', '{{ event.total }}'), ('Founding #', '{{ event.founding_number }}'),
+             ('Crew code', '{{ event.crew_code }}'), ('Customer', '{{ event.customer_name }}, {{ event.customer_email }}'),
+             ('Ship to', '{{ event.ship_text }}'), ('Pack', '{% for line in event.pouches %}{{ line }}<br>{% endfor %}')])
+    + '<pre style="background:#f4f6fb;border-radius:8px;padding:12px;font:13px/1.5 monospace;white-space:pre-wrap;margin:0 0 14px">{{ event.pack_for_ok_capsule }}</pre>'
+    + pp(a('{{ event.stripe_url }}', 'Open the payment in Stripe')),
+    sign='')
+
 os.makedirs('emails/out', exist_ok=True)
 index = {}
 for name, html in E.items():

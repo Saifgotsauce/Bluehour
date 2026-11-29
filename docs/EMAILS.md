@@ -4,7 +4,12 @@ All emails send from hello@bluehournights.com as "Blue Hour" (sending domain sen
 Templates are built by `emails/build.py` into `emails/out/` and pasted into Klaviyo as code templates.
 Images load from https://www.bluehournights.com/email/ (public/email in this repo).
 
-Internal alerts go to stradiginc@gmail.com and saiffahad4545@gmail.com. Change them in each flow's alert step.
+Alerts to you go to saiffahad4545@gmail.com (set BH_ALERT_EMAIL in Vercel to change it). They are normal flow emails
+triggered by "BH Alert New Application" / "BH Alert New Order" events from the site, because Klaviyo's built-in
+internal-alert steps can't be switched on through the API (the old ones in Crew 1 and Order are still draft).
+
+Crew and order emails are plain, personal notes (no header image or buttons) from "Saif from Blue Hour", so Gmail
+puts them in Primary rather than Promotions. The welcome series is still the designed version.
 
 ## Flows (all live)
 
@@ -16,6 +21,8 @@ Internal alerts go to stradiginc@gmail.com and saiffahad4545@gmail.com. Change t
 | BH Crew 4 - Code used | R5ULbw | Crew Code Used (RpX3yH), sent by api/order.js to the Crew member | "Your code just got used" with rolls and estimated earnings |
 | BH Order - Confirmation, packing alert, check-in | TtkGa7 | Placed Order (SuJC7b), sent by api/order.js (thank-you page + daily 16:00 UTC catch-up) | Order confirmation → packing alert to Saif with OK Capsule text → 10 days → check-in |
 | BH Welcome v2 - Founding offer | WJgFPR | Added to list "Blue hour list" (RtgWKH) | Skips Crew members and buyers. "Send it tomorrow" sign-ups wait until 9am, others get welcome 1 now (saved pouch / friend's code / general versions) → 2 days → what's in the pouch → 3 days → founding price |
+| BH Owner alert - New Crew application | SXknKP | BH Alert New Application (XQffay) | Email to you with their answers |
+| BH Owner alert - New order | RHihwz | BH Alert New Order (RPWy2u) | Email to you with the packing details |
 | Welcome (old) | RvVVfs | list RtgWKH | **Draft.** It sent WELC10, which doesn't work during the founding offer. |
 
 ## Templates

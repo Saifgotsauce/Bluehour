@@ -124,10 +124,10 @@ function appCard(a, k) {
     </dl>
     <form method="post" class="approve">${k}<input type="hidden" name="action" value="approve"><input type="hidden" name="profile" value="${esc(a.profileId)}">
       <input type="hidden" name="name" value="${esc(a.name || a.email.split('@')[0])}"><input type="hidden" name="email" value="${esc(a.email)}">
-      <div class="two"><input name="code" value="${esc(a.code_request || '')}" placeholder="Code" autocapitalize="characters" required><input name="paypal" placeholder="PayPal (leave empty: they add it on their dashboard)"></div>
+      <div class="two"><input name="code" value="${esc(a.code_request || '')}" placeholder="Code" autocapitalize="characters" required><input name="paypal" placeholder="PayPal (optional)"></div>
       <button>Approve and make their code</button>
     </form>
-    <form method="post" class="no">${k}<input type="hidden" name="action" value="decline"><input type="hidden" name="profile" value="${esc(a.profileId)}"><input type="hidden" name="who" value="${esc(a.name || a.email)}"><input type="hidden" name="email" value="${esc(a.email)}"><label class="note"><input type="checkbox" name="notify" value="1" checked> Email them</label><button class="ghost">Not now</button></form>
+    <form method="post" class="no">${k}<input type="hidden" name="action" value="decline"><input type="hidden" name="profile" value="${esc(a.profileId)}"><input type="hidden" name="who" value="${esc(a.name || a.email)}"><input type="hidden" name="email" value="${esc(a.email)}"><label class="tick"><input type="checkbox" name="notify" value="1" checked> Send them a polite "not this round" email</label><button class="ghost">Not now</button></form>
   </section>`;
 }
 
@@ -183,6 +183,7 @@ tr.void td{color:#8A90AD}tr.held td:last-child{color:#1436D8}tr.earned td:last-c
 .app dl{margin:10px 0 14px;display:grid;gap:6px}.app dl div{display:grid;grid-template-columns:130px 1fr;gap:10px}.app dt{color:#4B5272;font-size:13px}.app dd{margin:0;word-break:break-word}
 .app a{color:#1436D8;font-weight:600}.app .no{margin-top:8px}.app .no button{width:100%}.app .approve button{width:100%}
 @media (max-width:480px){.app dl div{grid-template-columns:1fr;gap:0}}
+.tick{display:flex;align-items:center;gap:10px;font-size:14px;color:#4B5272;margin:4px 0 8px;cursor:pointer}.tick input{width:22px;height:22px;min-width:22px;padding:0;margin:0;border:0;accent-color:#1436D8}
 .approve{display:grid;gap:8px}.approve .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fine{color:#4B5272;font-size:13px}
 </style></head><body>
 <header><h1>Founding Crew</h1><p>${apps.length} new application${apps.length === 1 ? '' : 's'} · ${rows.length} ambassador${rows.length === 1 ? '' : 's'} · ${usd(owedTotal)} to pay out</p></header>

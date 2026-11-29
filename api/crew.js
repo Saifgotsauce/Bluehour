@@ -8,6 +8,7 @@
 // Needs in Vercel: KLAVIYO_PRIVATE_KEY, KLAVIYO_LIST_ID. Optional: KLAVIYO_CREW_LIST_ID.
 
 import { cleanEmail } from './subscribe.js';
+import { kAlert } from './_klaviyo.js';
 import { cleanCrewCode } from '../src/data/crew.js';
 
 const KLAVIYO_REVISION = '2024-10-15';
@@ -170,6 +171,9 @@ export default async function handler(req, res) {
     const profileId = (await r.json().catch(() => null))?.data?.id;
     // The rest is nice to have: the application is already saved on the profile.
     await klaviyo('events/', key, crewEvent(app)).catch(() => null);
+    await kAlert(key, 'BH Alert New Application', {
+      name: app.name, email: app.email, ...crewEvent(app).data.attributes.properties,
+    }, 'app-' + app.email + '-' + Date.now());
     const crewList = process.env.KLAVIYO_CREW_LIST_ID;
     if (crewList && profileId) {
       await klaviyo(`lists/${crewList}/relationships/profiles/`, key, { data: [{ type: 'profile', id: profileId }] }).catch(() => null);
