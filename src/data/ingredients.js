@@ -102,6 +102,16 @@ export const INGREDIENTS = [
     facts: [['Organic ginger root (Zingiber officinale)', '500 mg', '\u2020']],
     other: 'Vegetable cellulose.',
   },
+  {
+    // L-theanine: optional only (Nov 2026), not in The Signature. OK Capsule lists "Theanine", 200 mg a capsule.
+    // Max 2 (400 mg); studies use 200-400 mg and up to 900 mg a day has been used safely short-term.
+    // Keep the wording plain: no calm, relax, sleep, stress or anxiety lines (next to a nights-out brand those read as
+    // comedown claims). It can cause drowsiness and may add to sedatives and blood pressure medication, hence warn.
+    // TODO: add Other ingredients and the lab report (CoA) from OK Capsule's Theanine listing; until then it's on LAB_PENDING.
+    id: 'leaf', name: 'Leaf', ingredient: 'L-theanine', dose: '200 mg', blurb: 'An amino acid found naturally in tea leaves.', img: 'cap-hush', max: 2, signature: 0,
+    facts: [['L-theanine', '200 mg', '\u2020']],
+    warn: 'May cause drowsiness. Do not drive after taking. If you take sedatives, sleep medication or blood pressure medication, or are pregnant or nursing, ask your healthcare professional before use.',
+  },
 ];
 
 // Capsules with no published lab report yet. Every "lab tested" line on the site reads this, so the claim stays true

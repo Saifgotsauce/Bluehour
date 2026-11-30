@@ -27,6 +27,7 @@ const total = (dose: string, n: number) => {
   if (!m || n < 2) return dose;
   return (parseInt(m[1].replace(/,/g, ''), 10) * n).toLocaleString('en-US') + ' ' + m[2];
 };
+const extras = INGREDIENTS.filter((i) => !SIGNATURE[i.id]);
 const sig = INGREDIENTS.filter((i) => SIGNATURE[i.id]).map((i) => ({ ...i, n: SIGNATURE[i.id], amount: total(i.dose, SIGNATURE[i.id]) }));
 const ING = 'magnesium, glycine, NAC, vitamin C, zinc and vitamin B12';
 ---
@@ -88,7 +89,7 @@ const ING = 'magnesium, glycine, NAC, vitamin C, zinc and vitamin B12';
     <div class="w two">
       <div class="stack rv">
         <h2>Eight capsules.<br>One pouch.<br>Zero thinking.</h2>
-        <p>No lining up six bottles at 4am. Everything is sealed in one pouch, so you tear it off, take it with a snack and some water, and go to sleep. Take {SIGNATURE_NAME} or build your own.</p>
+        <p>No lining up six bottles at 4am. Everything is sealed in one pouch, so you tear it off, take it with a snack and some water, and go to sleep. Take {SIGNATURE_NAME}, or build your own from {INGREDIENTS.length} capsules, including {extras.map((i) => i.ingredient.replace('10B probiotic', 'a probiotic').toLowerCase().replace('l-theanine','L-theanine')).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</p>
         <a class="btn" href="/build" data-cta="format_build">Build your pouch</a>
       </div>
       <div class="rv" style="position:relative"><img src="/images/hand.webp" alt="A hand holding one frosted Blue Hour pouch against a blue sky" width="1122" height="1402" loading="lazy" style="border-radius:24px;box-shadow:0 26px 60px rgba(11,31,158,.28)"></div>
@@ -104,6 +105,15 @@ const ING = 'magnesium, glycine, NAC, vitamin C, zinc and vitamin B12';
           <li>
             <img src={`/images/${i.img}.webp`} alt="" width="900" height="340" loading="lazy">
             <div><b>{i.name}{i.n > 1 && <em> ×{i.n}</em>}</b><span class="amt">{i.ingredient} · {i.amount}</span><p>{i.blurb}</p></div>
+          </li>
+        ))}
+      </ul>
+      <h3 class="rv xh">Want to switch it up? Add or swap in:</h3>
+      <ul class="siglist extras">
+        {extras.map((i) => (
+          <li>
+            <img src={`/images/${i.img}.webp`} alt="" width="900" height="340" loading="lazy">
+            <div><b>{i.name}</b><span class="amt">{i.ingredient} · {i.dose}</span><p>{i.blurb}</p></div>
           </li>
         ))}
       </ul>
@@ -197,6 +207,7 @@ const ING = 'magnesium, glycine, NAC, vitamin C, zinc and vitamin B12';
     .siglist b{font:800 19px/1.2 var(--display);letter-spacing:-.015em;color:var(--white)}
     .siglist em{font-style:normal;color:var(--dawn)}
     .siglist .amt{display:block;margin-top:2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--pale)}
+    .xh{margin-top:6px;font-size:clamp(20px,5vw,24px);font-weight:800;color:var(--white)}
     .siglist p{margin-top:4px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.82)}
     .sigfoot{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
     .txtlink{color:var(--white);font-weight:700;text-underline-offset:4px}
