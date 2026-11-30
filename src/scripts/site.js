@@ -331,6 +331,13 @@ function paintBuilder() {
   });
   const tally = $('#tally');
   if (tally) tally.textContent = t + ' of ' + MAX_CAPS;
+  // Heads-up only for capsules in this pouch, so The Signature shows nothing extra.
+  const heads = $('#bheads');
+  if (heads) {
+    const hs = INGREDIENTS.filter((i) => i.heads && current[i.id]);
+    heads.hidden = !hs.length;
+    heads.innerHTML = hs.length ? '<b>Heads-up</b>' + hs.map((i) => '<p>' + i.heads + '</p>').join('') : '';
+  }
   $$('.pack', build).forEach((b) => { b.classList.toggle('on', mixKey(cleanMix(JSON.parse(b.getAttribute('data-mix')))) === mixKey(current)); });
 }
 // Builder tracking and the "builder hesitator" rule (report 6.4): lots of changes or a long time in the builder

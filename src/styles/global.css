@@ -801,6 +801,9 @@ button,select,input{font:inherit;letter-spacing:inherit;color:inherit}
 @media (max-width:899px){.pricehead b{color:#BFF3FF}.pricehead s{color:var(--first)}}
 
 /* Builder extras: Blue Hour packs, saved packs, save form, email-my-pouch (src/components/Builder.astro) */
+.heads{width:100%;padding:14px 18px;border-radius:18px;background:#FFF6E5;border:1px solid #F2C46B;color:#5A3B00;font-size:15px;line-height:1.45}
+.heads b{display:block;margin-bottom:4px;font-weight:800}
+.heads p{margin:4px 0 0}
 .bnote{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--mist);border:1px solid var(--line);font-size:15px;line-height:1.45;max-width:none}
 .bnote button{margin-left:4px;padding:0;border:0;background:none;color:var(--cobalt);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}

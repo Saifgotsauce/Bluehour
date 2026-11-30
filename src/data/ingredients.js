@@ -10,6 +10,7 @@
 // ingredient people feel). cleanMix enforces min and max, in the browser and again in api/checkout.js.
 // signature = how many The Signature (the default pouch) has. It fills all 8 slots.
 // facts = Supplement Facts rows per capsule [nutrient, amount, % Daily Value], copied from OK Capsule. other = other ingredients. warn = label warnings beyond 'keep out of reach of children'.
+// heads = a short heads-up shown on the builder only while that capsule is in the pouch (keeps the page light).
 // \u2020 means no Daily Value is established.
 // SIGNATURE_NAME is what the default pouch is called everywhere on the site.
 
@@ -86,6 +87,7 @@ export const INGREDIENTS = [
   },
   {
     id: 'culture', name: 'Culture', ingredient: '10B probiotic', dose: '10 billion cultures', blurb: '10 billion live cultures from 10 strains, plus inulin, to help support normal digestive health.*', img: 'cap-probiotic', max: 1, signature: 0,
+    heads: 'Culture (probiotic): if your immune system is weakened, ask your doctor first.',
     facts: [
       ['Inulin / fructooligosaccharides', '100 mg', '\u2020'],
       ['Proprietary blend: Lactobacillus casei, L. paracasei, L. acidophilus, L. bulgaricus, Bifidobacterium bifidum, L. rhamnosus, L. brevis, L. plantarum, L. salivarius, B. lactis', '39 mg', '\u2020'],
@@ -99,6 +101,7 @@ export const INGREDIENTS = [
     // morning-after language, because next to a nights-out brand that reads as a hangover claim (see FDA's 2020
     // hangover warning letters). Max 1 (500 mg). Ginger may add to the effect of blood thinners; the medication FAQ covers that.
     id: 'root', name: 'Root', ingredient: 'Ginger root', dose: '500 mg', blurb: 'Organic ginger root, the same spice you cook with, in a capsule.', img: 'cap-ginger', max: 1, signature: 0,
+    heads: 'Root (ginger): if you take blood thinners, ask a pharmacist first.',
     facts: [['Organic ginger root (Zingiber officinale)', '500 mg', '\u2020']],
     other: 'Vegetable cellulose.',
   },
@@ -109,6 +112,7 @@ export const INGREDIENTS = [
     // comedown claims). It can cause drowsiness and may add to sedatives and blood pressure medication, hence warn.
     // TODO: add Other ingredients and the lab report (CoA) from OK Capsule's Theanine listing; until then it's on LAB_PENDING.
     id: 'leaf', name: 'Leaf', ingredient: 'L-theanine', dose: '200 mg', blurb: 'An amino acid found naturally in tea leaves.', img: 'cap-hush', max: 2, signature: 0,
+    heads: 'Leaf (L-theanine) can make you drowsy. Leave it out if you take sleep medication or sedatives, and don\'t drive after taking it.',
     facts: [['L-theanine', '200 mg', '\u2020']],
     warn: 'May cause drowsiness. Do not drive after taking. If you take sedatives, sleep medication or blood pressure medication, or are pregnant or nursing, ask your healthcare professional before use.',
   },
