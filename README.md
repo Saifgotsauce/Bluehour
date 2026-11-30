@@ -4,7 +4,7 @@ Astro site for Blue Hour, deployed on Vercel from this repo. Every push to `main
 
 ## Pages
 - `/` home, `/shop` product, `/blog` the Journal, `/blog/<post>` each post
-- Sitemap at `/sitemap-index.xml`, robots at `/robots.txt`
+- Sitemap at `/sitemap-index.xml`, robots at `/robots.txt`. Search settings (noindex list, brand data, socials) live in `src/data/seo.js`; the plan is `docs/SEO.md`
 
 ## Add a blog post
 Create a Markdown file in `src/content/blog/`. The file name becomes the address, so

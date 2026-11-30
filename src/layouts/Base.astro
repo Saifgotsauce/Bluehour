@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Sprite from '../components/Sprite.astro';
 import Drawers from '../components/Drawers.astro';
+import { NOINDEX } from '../data/seo.js';
 
 interface Props {
   title: string;
@@ -17,7 +18,7 @@ const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site).href;
 const ogImage = new URL(image, site).href;
 // Keep the temporary vercel.app address out of Google until the real domain is connected.
-const hide = noindex || site.hostname.endsWith('vercel.app');
+const hide = noindex || NOINDEX.includes(Astro.url.pathname.replace(/^\/|\/$|\.html$/g, '')) || site.hostname.endsWith('vercel.app');
 ---
 <!doctype html>
 <html lang="en">
@@ -27,7 +28,7 @@ const hide = noindex || site.hostname.endsWith('vercel.app');
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {hide && <meta name="robots" content="noindex" />}
+    {hide ? <meta name="robots" content="noindex" /> : <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />}
     <meta property="og:site_name" content="Blue Hour" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />

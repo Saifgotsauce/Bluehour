@@ -3,12 +3,42 @@ import Base from '../../layouts/Base.astro';
 import Top from '../../components/Top.astro';
 import Foot from '../../components/Foot.astro';
 import { getPosts, readingTime, formatDate } from '../../lib/posts';
+import { orgId } from '../../data/seo.js';
 
 const posts = await getPosts();
+const site = Astro.site!;
+const url = new URL('/blog', site).href;
+const description = 'Guides for big nights, festival weekends and early starts: sleep, hearing, hydration, what to bring and plain-English supplement explainers.';
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': `${url}#blog`,
+    name: 'The Blue Hour Journal',
+    description,
+    url,
+    publisher: { '@id': orgId(site) },
+    blogPost: posts.map((p) => ({
+      '@type': 'BlogPosting',
+      headline: p.data.title,
+      url: new URL(`/blog/${p.id}`, site).href,
+      datePublished: p.data.pubDate.toISOString(),
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: url },
+    ],
+  },
+];
 ---
 <Base
-  title="Journal | Blue Hour"
-  description="Guides for big nights, festival weekends and early starts: what to bring, how to protect your hearing, how to reset your sleep and plain-English ingredient explainers."
+  title="Journal: Late Nights, Sleep and Festival Guides | Blue Hour"
+  description={description}
+  jsonld={jsonld}
 >
   <header class="jhero">
     <div class="mesh"><i></i><i></i><i></i></div>

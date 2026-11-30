@@ -7,7 +7,8 @@ import Seals from '../components/Seals.astro';
 import Foot from '../components/Foot.astro';
 import { reviews } from '../data/reviews';
 import { INGREDIENTS, MAX_CAPS, SIGNATURE, SIGNATURE_NAME, LAB_PENDING, labPendingText, mixSummary, TIERS, PRICE, perNight, refEachFor } from '../data/ingredients.js';
-import { FOUNDING, DELIVERY, FOUNDING_CAP } from '../data/preorder.js';
+import { FOUNDING, DELIVERY, FOUNDING_CAP, PREORDER } from '../data/preorder.js';
+import { organization, orgId } from '../data/seo.js';
 const FIRST = TIERS[0].each;
 const BUY = 'Order now';
 const signatureSummary = mixSummary(SIGNATURE);
@@ -24,32 +25,61 @@ const SLIDES = [
   { img: 'flat', w: 1122, h: 1402, alt: 'Pouch ribbon curving out of the Blue Hour dispenser' },
 ];
 const site = Astro.site!;
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: 'Blue Hour nightly pouches',
-  description: 'One sealed pouch of 8 capsules a day: magnesium, glycine, NAC, vitamin C, zinc and vitamin B12, or build your own. 30 pouches on one roll. No 5-HTP, caffeine or stimulants.',
-  image: ['angle', 'flat', 'exploded', 'pouch'].map((n) => new URL(`/images/${n}.webp`, site).href),
-  brand: { '@type': 'Brand', name: 'Blue Hour' },
-  offers: {
-    '@type': 'Offer',
-    price: FIRST.toFixed(2),
-    priceCurrency: 'USD',
-    url: new URL('/shop', site).href,
-    availability: FOUNDING ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
-    itemCondition: 'https://schema.org/NewCondition',
-    seller: { '@type': 'Organization', name: 'Blue Hour' },
-    shippingDetails: {
-      '@type': 'OfferShippingDetails',
-      shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'USD' },
-      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+// Product structured data, so Google can show price, free shipping and the return policy in search and Shopping.
+// Delivery: DELIVERY_MAX_DAYS is the promise end to end. The split between packing and transit is an estimate
+// that adds up to the 5 to 9 days shown on the site; change both if DELIVERY changes.
+const jsonld = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: 'Blue Hour Nightly Supplement Pouches, 30 Nights',
+    description: 'One sealed pouch of 8 capsules a night: magnesium, glycine, NAC, vitamin C, zinc and vitamin B12, or build your own. 30 pouches on one roll. No 5-HTP, caffeine or stimulants.',
+    image: ['angle', 'flat', 'exploded', 'pouch'].map((n) => new URL(`/images/${n}.webp`, site).href),
+    sku: 'BH-ROLL-30',
+    category: 'Health & Beauty > Health Care > Fitness & Nutrition > Vitamins & Supplements',
+    brand: { '@type': 'Brand', name: 'Blue Hour' },
+    offers: {
+      '@type': 'Offer',
+      price: FIRST.toFixed(2),
+      priceCurrency: 'USD',
+      url: new URL('/shop', site).href,
+      // Straight orders now (PREORDER is false), so the roll is in stock.
+      availability: PREORDER ? 'https://schema.org/PreOrder' : 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': orgId(site) },
+      shippingDetails: {
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: '0', currency: 'USD' },
+        shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 2, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: 4, maxValue: 7, unitCode: 'DAY' },
+        },
+      },
+      // Rolls are packed to order: no change-of-mind returns. Wrong or damaged orders are replaced or refunded (/refunds).
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'US',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+        merchantReturnLink: new URL('/refunds', site).href,
+      },
     },
   },
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: site.href },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: new URL('/shop', site).href },
+    ],
+  },
+  organization(site),
+];
 ---
 <Base
-  title="Blue Hour Nightly Pouches, 30 Nights | Blue Hour"
-  description={`${FOUNDING ? `30 sealed pouches on one roll for a $${FIRST} founding price (the first 100 orders; $${PRICE} after that), free US shipping, arrives in ${DELIVERY}.` : `30 sealed pouches on one roll for $${PRICE} with free US shipping.`} Build your own pouch or take The Signature.`}
+  title="Nightly Supplement Pouches, 30 Nights | Blue Hour"
+  description={FOUNDING ? `$${FIRST} for 30 nights for the first ${FOUNDING_CAP} orders ($${PRICE} after). 8 capsules in each sealed pouch, or build your own. Free US shipping in ${DELIVERY}.` : `$${PRICE} for 30 nights. 8 capsules in each sealed pouch, or build your own. Free US shipping in ${DELIVERY}.`}
   jsonld={jsonld}
 >
 

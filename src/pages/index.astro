@@ -12,15 +12,10 @@ import Marquee from '../components/Marquee.astro';
 import Foot from '../components/Foot.astro';
 import { FOUNDING, DELIVERY, FOUNDING_CAP } from '../data/preorder.js';
 import { TIERS, PRICE, perNight, INGREDIENTS, SIGNATURE, SIGNATURE_NAME, MAX_CAPS } from '../data/ingredients.js';
+import { organization, website } from '../data/seo.js';
 const FIRST = TIERS[0].each;
 const site = Astro.site!;
-const jsonld = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Blue Hour',
-  url: site.href,
-  logo: new URL('/favicon-512.png', site).href,
-};
+const jsonld = [organization(site), website(site)];
 // The Signature, capsule by capsule, with the total dose when there's more than one.
 const total = (dose: string, n: number) => {
   const m = dose.match(/^([\d,]+) (mg|mcg)$/);
@@ -32,8 +27,8 @@ const sig = INGREDIENTS.filter((i) => SIGNATURE[i.id]).map((i) => ({ ...i, n: SI
 const ING = 'magnesium, glycine, NAC, vitamin C, zinc and vitamin B12';
 ---
 <Base
-  title="Blue Hour | One nightly pouch for big nights"
-  description={`Out late. Up early. A nightstand pouch for nights that run late: ${MAX_CAPS} capsules of magnesium, glycine, vitamin C, zinc, B12 and more. 30 pouches on a roll, free US shipping, no subscription.`}
+  title="Blue Hour | Nightly Supplement Pouches for Late Nights"
+  description={`One sealed pouch of ${MAX_CAPS} capsules before bed, for nights that run late: magnesium, glycine, vitamin C, zinc, B12 and more. 30 nights, free US shipping.`}
   jsonld={jsonld}
 >
 
