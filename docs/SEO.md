@@ -26,6 +26,13 @@ ingredient questions. People find the Journal there, then meet the product in th
 
 ## What was fixed on the site (Nov 2026)
 
+- **Canonical tags were wrong on every page except the homepage.** They pointed to `/shop.html`, `/blog/x.html`
+  and so on, but Vercel redirects those to `/shop`, and the sitemap lists `/shop`. Google got two different
+  "main" addresses for every page. Now they all point to the clean address.
+- **/google-preview** shows every page as a Google result (phone and computer), built from the real tags on each
+  deploy, with warnings for titles or descriptions that are too long, too short, duplicated or missing. Check it
+  after adding a post. It's hidden from Google.
+
 - Homepage title now says what we sell: "Blue Hour | Nightly Supplement Pouches for Late Nights". The old title
   ("One nightly pouch for big nights") had no words anyone searches for. Description trimmed to fit Google (~155
   characters), still without NAC next to "out late".
@@ -66,16 +73,16 @@ automatically), and links to two or three related posts.
 Search volumes below are not measured yet. Check them in Search Console after a month, or a free keyword tool
 (Google Keyword Planner, Ahrefs free keyword generator), before writing.
 
-### Cluster 1: Night shift (nothing here yet, biggest gap)
+### Cluster 1: Night shift (first 3 posts live, Nov 2026)
 
 Half the ICP and zero posts. Big health sites (Cleveland Clinic, Sleep Foundation) own the broad "night shift
 sleep tips" searches, so go after the specific ones.
 
 | Post | Search it answers | Notes |
 |---|---|---|
-| How to sleep during the day after a night shift | "how to sleep after night shift", "sleeping during the day" | The pillar post. Light, blackout, timing, what to eat |
-| What to eat before bed after a night shift | "what to eat after night shift before bed" | Food first; the pouch "with your late-night snack" fits naturally |
-| Night shift essentials: what overnight workers actually carry | "night shift essentials", "night shift nurse essentials" | Also gift searches (Christmas) |
+| ✅ How to sleep during the day after a night shift | "how to sleep after night shift", "sleeping during the day" | The pillar post. /blog/how-to-sleep-after-a-night-shift |
+| ✅ What to eat before bed after a night shift | "what to eat after night shift before bed" | /blog/what-to-eat-after-a-night-shift |
+| ✅ Night shift essentials | "night shift essentials", "night shift nurse essentials" | Also gift searches (Christmas). /blog/night-shift-essentials |
 | How to switch back to days after a run of nights | "how to switch from night shift to day shift" | Pair with the existing weekend reset post |
 | Closing shift to bed: how bartenders and servers wind down | "how to unwind after work at 2am" | Hospitality workers are both halves of the ICP |
 | Vitamin D and night shifts | "vitamin d night shift" | Honest: Blue Hour has no vitamin D. Trust builder |

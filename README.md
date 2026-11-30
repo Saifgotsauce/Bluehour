@@ -15,7 +15,7 @@ Create a Markdown file in `src/content/blog/`. The file name becomes the address
 title: "Post title"
 description: "One or two sentences for Google and the post header."
 pubDate: 2026-11-10
-category: Guides   # Guides, Sleep, Ingredients, Comparisons or Festivals
+category: Guides   # Guides, Sleep, Night Shift, Ingredients, Comparisons or Festivals
 ---
 
 Post body in Markdown.

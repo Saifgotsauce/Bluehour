@@ -46,6 +46,8 @@ Set a bedtime early enough to get at least 7 to 8 hours of sleep, as the AASM re
 - **Evening:** eat a lighter dinner, dim the lights and put your phone down.
 - **Night:** do the same wind-down routine you always do, then lights out.
 
+Work nights? Our guide to [sleeping during the day after a night shift](/blog/how-to-sleep-after-a-night-shift) covers the drive home, blackout rooms and naps.
+
 ## When it's more than a weekend
 
 If you're still struggling to sleep after a few weeks, or you feel tired even after 7 to 9 hours in bed, talk to a doctor. A sleep specialist can give advice that fits your schedule.
